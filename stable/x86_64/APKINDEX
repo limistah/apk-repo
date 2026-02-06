@@ -1,0 +1,14 @@
+C:Q1yS6RFpSYGHFpEqBtzr/H1LVic=
+P:heimdal
+V:1.0.0-r0
+A:x86_64
+S:3064664
+I:3145728
+T:Universal dotfile and system configuration manager
+U:https://github.com/limistah/heimdal
+L:MIT
+o:heimdal
+m:Aleem Isiaka <limistah@github.com>
+t:1770367199
+p:cmd:heimdal=1.0.0-r0
+
