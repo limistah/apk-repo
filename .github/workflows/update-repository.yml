@@ -24,10 +24,13 @@ jobs:
     steps:
       - name: Install dependencies
         run: |
-          apk add --no-cache git curl abuild sudo
+          apk add --no-cache git curl abuild sudo bash
+          git config --global --add safe.directory /__w/apk-repo/apk-repo || true
       
       - name: Checkout repository
         uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
       
       - name: Set version variables
         run: |
