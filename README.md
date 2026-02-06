@@ -1,6 +1,13 @@
-# Heimdal APK Repository
+# limistah's APK Repository
 
-Official APK repository for Heimdal - Universal dotfile and system configuration manager for Alpine Linux.
+Official APK repository for packages by limistah, for Alpine Linux.
+
+## Available Packages
+
+- **heimdal** - Universal dotfile and system configuration manager
+  - Version: 1.0.0
+  - Repository: https://github.com/limistah/heimdal
+  - Documentation: https://github.com/limistah/heimdal#readme
 
 ## Quick Setup
 
@@ -11,23 +18,27 @@ echo "https://limistah.github.io/apk-repo/stable" | sudo tee -a /etc/apk/reposit
 # Update package index
 sudo apk update
 
-# Install Heimdal
+# Install packages (example: heimdal)
 sudo apk add heimdal --allow-untrusted
 ```
 
-## One-Line Installation
+## Automated Setup
+
+Use the setup script to automatically add the repository:
 
 ```bash
 wget -qO- https://limistah.github.io/apk-repo/setup.sh | sudo sh
 ```
 
+After running the setup script, install any package:
+
+```bash
+sudo apk add <package-name> --allow-untrusted
+```
+
 ## About
 
-This repository is hosted on GitHub Pages and provides the latest stable releases of Heimdal for Alpine Linux.
-
-- **Repository:** https://github.com/limistah/heimdal
-- **Issues:** https://github.com/limistah/heimdal/issues
-- **Documentation:** https://github.com/limistah/heimdal#readme
+This repository is hosted on GitHub Pages and provides the latest stable releases of packages by limistah for Alpine Linux.
 
 ## Supported Architectures
 
@@ -38,26 +49,39 @@ This repository is hosted on GitHub Pages and provides the latest stable release
 - Alpine 3.14+
 - Edge
 
-## Manual Installation
+## Manual Package Installation
 
-If you prefer not to add the repository:
+If you prefer not to add the repository, download and install packages directly:
 
 ```bash
+# Example for heimdal
 wget https://github.com/limistah/heimdal/releases/download/v1.0.0/heimdal-1.0.0-r0.apk
 sudo apk add --allow-untrusted heimdal-1.0.0-r0.apk
 ```
 
-## Upgrading
+## Upgrading Packages
 
 ```bash
-sudo apk update && sudo apk upgrade heimdal
+sudo apk update && sudo apk upgrade
+```
+
+To upgrade a specific package:
+
+```bash
+sudo apk update && sudo apk upgrade <package-name>
 ```
 
 ## Uninstalling
 
+To remove a package:
+
 ```bash
-sudo apk del heimdal
-# Remove repository from /etc/apk/repositories if desired
+sudo apk del <package-name>
+```
+
+To remove the repository, edit `/etc/apk/repositories` and delete the line:
+```
+https://limistah.github.io/apk-repo/stable
 ```
 
 ## Repository Structure
@@ -65,22 +89,10 @@ sudo apk del heimdal
 ```
 stable/
 └── x86_64/
-    ├── APKINDEX.gz          # Package index
-    └── heimdal-1.0.0-r0.apk # Package file
+    ├── APKINDEX.gz              # Package index
+    └── <package-name>-*.apk     # Package files
 ```
 
 ## Note on Package Signing
 
 Currently, this repository is unsigned. For production use, you need to use `--allow-untrusted` or add the repository as trusted. Future versions will include GPG signing.
-
-## Building from Source
-
-If you prefer to build from source on Alpine:
-
-```bash
-apk add --no-cache rust cargo git
-git clone https://github.com/limistah/heimdal.git
-cd heimdal
-cargo build --release
-sudo install -Dm755 target/release/heimdal /usr/bin/heimdal
-```

@@ -1,9 +1,9 @@
 #!/bin/sh
-# Setup script for Heimdal APK repository on Alpine Linux
+# Setup script for limistah's APK repository on Alpine Linux
 
 set -e
 
-echo "Setting up Heimdal APK repository for Alpine Linux..."
+echo "Setting up limistah's APK repository for Alpine Linux..."
 
 # Check if running on Alpine
 if [ ! -f /etc/alpine-release ]; then
@@ -19,12 +19,16 @@ echo "https://limistah.github.io/apk-repo/stable" | tee -a /etc/apk/repositories
 echo "Updating package index..."
 apk update
 
-# Install Heimdal
-echo "Installing Heimdal..."
-apk add heimdal --allow-untrusted
-
 echo ""
-echo "Heimdal installed successfully!"
-echo "Run 'heimdal --version' to verify the installation."
+echo "Repository added successfully!"
 echo ""
-echo "Note: Package is currently unsigned. Use --allow-untrusted for updates."
+echo "Available packages:"
+echo "  - heimdal: Universal dotfile and system configuration manager"
+echo ""
+echo "To install a package, run:"
+echo "  sudo apk add <package-name> --allow-untrusted"
+echo ""
+echo "Example:"
+echo "  sudo apk add heimdal --allow-untrusted"
+echo ""
+echo "Note: Packages are currently unsigned. Use --allow-untrusted for installations."
