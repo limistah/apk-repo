@@ -1,9 +1,9 @@
-C:Q1yS6RFpSYGHFpEqBtzr/H1LVic=
+C:Q1rTEoUrhGZiRdLKPHTUmEZog8xIU=
 P:heimdal
 V:1.0.0-r0
 A:x86_64
-S:3064664
-I:3145728
+S:1297322
+I:3064664
 T:Universal dotfile and system configuration manager
 U:https://github.com/limistah/heimdal
 L:MIT
