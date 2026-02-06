@@ -67,8 +67,8 @@ jobs:
         run: |
           cd stable/x86_64
           
-          # Generate index (unsigned)
-          apk index -o APKINDEX.tar.gz *.apk
+          # Generate index with --allow-untrusted flag for unsigned packages
+          apk index --allow-untrusted -o APKINDEX.tar.gz *.apk
           
           # Also create uncompressed version for easier debugging
           tar -xzf APKINDEX.tar.gz
@@ -85,6 +85,13 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add stable/x86_64/
+          
+          # Check if there are changes to commit
+          if git diff --cached --quiet; then
+            echo "No changes to commit - repository is already up to date"
+            exit 0
+          fi
+          
           git commit -m "chore: update heimdal to ${VERSION}
 
           - Added heimdal-${VERSION}-r0.apk to repository
