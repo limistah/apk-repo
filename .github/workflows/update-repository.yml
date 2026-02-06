@@ -1,0 +1,106 @@
+name: Update APK Repository
+
+on:
+  repository_dispatch:
+    types: [heimdal-release]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to update to (e.g., 1.0.1)'
+        required: true
+      tag:
+        description: 'Git tag (e.g., v1.0.1)'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  update-repository:
+    name: Update Repository
+    runs-on: ubuntu-latest
+    container: alpine:latest
+    
+    steps:
+      - name: Install dependencies
+        run: |
+          apk add --no-cache git curl abuild sudo
+      
+      - name: Checkout repository
+        uses: actions/checkout@v3
+      
+      - name: Set version variables
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            VERSION="${{ github.event.inputs.version }}"
+            TAG="${{ github.event.inputs.tag }}"
+          else
+            VERSION="${{ github.event.client_payload.version }}"
+            TAG="${{ github.event.client_payload.tag }}"
+          fi
+          echo "VERSION=${VERSION}" >> $GITHUB_ENV
+          echo "TAG=${TAG}" >> $GITHUB_ENV
+          echo "Updating to version: ${VERSION} (${TAG})"
+      
+      - name: Download APK package
+        run: |
+          curl -L -o "heimdal-${VERSION}-r0.apk" \
+            "https://github.com/limistah/heimdal/releases/download/${TAG}/heimdal-${VERSION}-r0.apk"
+      
+      - name: Add package to repository
+        run: |
+          mkdir -p stable/x86_64
+          cp "heimdal-${VERSION}-r0.apk" stable/x86_64/
+          echo "Package added to repository"
+          ls -lh stable/x86_64/
+      
+      - name: Setup abuild for index generation
+        run: |
+          # Create a build user
+          adduser -D builder
+          addgroup builder abuild
+          
+          # Generate signing key (for unsigned repo, we'll use --allow-untrusted)
+          sudo -u builder abuild-keygen -a -n
+      
+      - name: Generate APKINDEX
+        run: |
+          cd stable/x86_64
+          
+          # Generate index (unsigned)
+          apk index -o APKINDEX.tar.gz *.apk
+          
+          # Also create uncompressed version for easier debugging
+          tar -xzf APKINDEX.tar.gz
+          
+          # Create simple APKINDEX file for backward compatibility
+          tar -xzf APKINDEX.tar.gz -O > APKINDEX
+          gzip -c APKINDEX > APKINDEX.gz
+          
+          cd -
+          echo "APKINDEX generated"
+      
+      - name: Commit and push changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add stable/x86_64/
+          git commit -m "chore: update heimdal to ${VERSION}
+
+          - Added heimdal-${VERSION}-r0.apk to repository
+          - Regenerated APKINDEX
+          - Automated update via GitHub Actions"
+          git push origin main
+      
+      - name: Create summary
+        run: |
+          echo "## APK Repository Updated Successfully! 🎉" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "- **Version:** ${VERSION}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Tag:** ${TAG}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Package:** heimdal-${VERSION}-r0.apk" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "Users can now install with:" >> $GITHUB_STEP_SUMMARY
+          echo "\`\`\`bash" >> $GITHUB_STEP_SUMMARY
+          echo "sudo apk update && sudo apk upgrade heimdal" >> $GITHUB_STEP_SUMMARY
+          echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
